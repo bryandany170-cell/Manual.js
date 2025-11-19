@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Autómatas interactivo — AFD / AFN</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <h1>Autómatas — AFD / AFN (estilo libreta)</h1>
+        <p class="subtitle">Breve guía, editor traducible y ejemplos con trazas y resultados</p>
+      </div>
+      <div class="top-flags">
+        <button class="flag" data-lang="es">🇪🇸 ES</button>
+        <button class="flag" data-lang="en">🇬🇧 EN</button>
+        <button class="flag" data-lang="fr">🇫🇷 FR</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div class="left">
+        <div class="card">
+          <h3>¿Qué es un autómata?</h3>
+          <div id="intro" class="note"></div>
+        </div>
+
+        <div class="card">
+          <h3>Área libre — escribe y traduce</h3>
+          <label for="free">Escribe aquí (texto libre):</label>
+          <textarea id="free" rows="6">Escribe aquí algo sobre autómatas...</textarea>
+
+          <div class="row">
+            <select id="translateTo">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+            </select>
+            <button id="btnTranslate">Traducir</button>
+          </div>
+
+          <div class="note">Traducción por diccionario editable más abajo (no es API automática).</div>
+
+          <h4>Diccionario (editable)</h4>
+          <textarea id="dict" rows="6">Autómata=Automaton
+autómata=automaton
+finito=finite
+determinista=deterministic
+no determinista=non-deterministic
+cadena=string
+acepta=accepts
+rechaza=rejects
+Ejemplo=Example
+</textarea>
+
+          <div class="row">
+            <button id="btnApplyDict" class="small">Aplicar diccionario</button>
+            <button id="btnResetDict" class="small">Reset ejemplo</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h4>Idiomas rápidos</h4>
+          <div class="row">
+            <button class="small langQuick" data-lang="es">🇪🇸</button>
+            <button class="small langQuick" data-lang="en">🇬🇧</button>
+            <button class="small langQuick" data-lang="fr">🇫🇷</button>
+            <button class="small langQuick" data-lang="de">🇩🇪</button>
+          </div>
+          <div class="note">Pulsa para cargar un diccionario de muestra.</div>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="card">
+          <h3>Vista previa / Traducción</h3>
+          <div id="preview" class="preview"></div>
+        </div>
+
+        <div class="examples-grid">
+          <div class="example-card">
+            <h3>Ejemplo AFD — termina en "ab"</h3>
+            <div class="diagram-row">
+              <svg id="svgAFD" viewBox="0 0 380 110" class="svg-diagram" aria-label="AFD">
+                <g id="afd_q0" class="node" transform="translate(50,55)"><circle r="20"></circle><text y="6">q0</text></g>
+                <g id="afd_q1" class="node" transform="translate(160,55)"><circle r="20"></circle><text y="6">q1</text></g>
+                <g id="afd_q2" class="node accept" transform="translate(270,55)"><circle r="20"></circle><circle class="inner" r="16"></circle><text y="6">q2</text></g>
+                <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+                <line x1="70" y1="55" x2="140" y2="55" stroke-width="2" marker-end="url(#ar)"></line>
+                <line x1="180" y1="55" x2="250" y2="55" stroke-width="2" marker-end="url(#ar)"></line>
+              </svg>
+
+              <div style="flex:1;padding-left:10px">
+                <label>Ingresa cadena (a,b):</label>
+                <input id="dfaInput" placeholder="ej: aababb" />
+                <div class="row">
+                  <button id="dfaRun">Probar</button>
+                  <button id="dfaStep">Paso</button>
+                  <button id="dfaAuto">Auto</button>
+                </div>
+                <pre id="dfaTrace" class="trace"></pre>
+                <div id="dfaResult" class="result"></div>
+
+                <div style="margin-top:8px">
+                  <div style="font-weight:700;margin-bottom:6px">Ejemplos</div>
+                  <div class="list-strings">
+                    <div class="chip sample-dfa">ab</div>
+                    <div class="chip sample-dfa">aab</div>
+                    <div class="chip sample-dfa">babab</div>
+                    <div class="chip sample-dfa">bbb</div>
+                    <div class="chip sample-dfa">a</div>
+                    <div class="chip sample-dfa">aaab</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="example-card">
+            <h3>Ejemplo AFN — ε-transición (acepta "abb")</h3>
+            <div class="diagram-row">
+              <svg id="svgNFA" viewBox="0 0 480 140" class="svg-diagram" aria-label="NFA">
+                <g id="nfa_q0" class="node" transform="translate(60,70)"><circle r="20"/><text y="6">q0</text></g>
+                <g id="nfa_q1" class="node" transform="translate(200,40)"><circle r="20"/><text y="6">q1</text></g>
+                <g id="nfa_q2" class="node" transform="translate(340,40)"><circle r="20"/><text y="6">q2</text></g>
+                <g id="nfa_q3" class="node accept" transform="translate(420,100)"><circle r="20"/><circle class="inner" r="16"></circle><text y="6">q3</text></g>
+                <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z"/></marker></defs>
+                <path d="M82 70 C 120 70 160 48 200 48" stroke-width="2" fill="none" marker-end="url(#ar2)"></path>
+                <path d="M220 48 C 260 48 300 48 340 48" stroke-width="2" fill="none" marker-end="url(#ar2)"></path>
+                <path d="M362 60 C 398 76 420 90 420 100" stroke-width="2" fill="none" marker-end="url(#ar2)"></path>
+                <path d="M82 70 Q 150 120 220 98" stroke-width="1.5" stroke-dasharray="4 4" fill="none" marker-end="url(#ar2)"></path>
+              </svg>
+
+              <div style="flex:1;padding-left:10px">
+                <label>Ingresa cadena (a,b):</label>
+                <input id="nfaInput" placeholder="ej: abb" />
+                <div class="row">
+                  <button id="nfaRun">Probar</button>
+                  <button id="nfaStep">Paso</button>
+                  <button id="nfaAuto">Auto</button>
+                </div>
+                <pre id="nfaTrace" class="trace"></pre>
+                <div id="nfaResult" class="result"></div>
+
+                <div style="margin-top:8px">
+                  <div style="font-weight:700;margin-bottom:6px">Ejemplos</div>
+                  <div class="list-strings">
+                    <div class="chip sample-nfa">abb</div>
+                    <div class="chip sample-nfa">ab</div>
+                    <div class="chip sample-nfa">aabb</div>
+                    <div class="chip sample-nfa">babb</div>
+                    <div class="chip sample-nfa">bbb</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> <!-- examples-grid -->
+      </div>
+    </div> <!-- layout -->
+
+    <div class="footer">Guarda como <strong>index.html</strong> y abre en tu navegador.</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+
